@@ -1,0 +1,38 @@
+name: Security — Audit de dependencias
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 9 * * 1'
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  audit-server:
+    name: Audit servidor
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: npm audit --audit-level=high --omit=dev
+        working-directory: server
+
+  audit-client:
+    name: Audit cliente
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: npm audit (con excepciones documentadas)
+        working-directory: client
+        run: |
+          npm audit --audit-level=high --omit=dev --json > /tmp/audit-result.json || true
+          node ../scripts/check-audit-exceptions.js /tmp/audit-result.json
