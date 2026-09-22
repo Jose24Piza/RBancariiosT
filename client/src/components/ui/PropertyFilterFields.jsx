@@ -34,12 +34,23 @@ const BATHROOMS = [
 // PropertiesPage (filtros del listado, siempre visibles) y por CatalogDownloadForm (filtros
 // de la descarga del inventario, con su propio estado independiente). Mantener esta lógica
 // en un solo lugar evita que ambos terminen aplicando criterios de filtrado distintos.
+// Placeholder de la opción vacía cuando ese campo es obligatorio (ver `requiredFields`) —
+// "Todas las ciudades"/"Todas las categorías" tiene sentido como filtro opcional en el
+// listado, pero no como valor "válido" a enviar en un formulario donde ese campo es
+// requerido; se reemplaza por un placeholder deshabilitado, mismo patrón que "Interés *"
+// más abajo en CatalogDownloadForm.
+const REQUIRED_PLACEHOLDER = {
+  city: 'Selecciona una ciudad',
+  category: 'Selecciona una categoría',
+};
+
 export default function PropertyFilterFields({
   filters,
   onChange,
   showCategory = false,
   showSearch = false,
   idPrefix,
+  requiredFields = [],
 }) {
   const reactId = useId();
   const prefix = idPrefix || reactId;
@@ -66,30 +77,42 @@ export default function PropertyFilterFields({
       )}
       {[
         { key: 'city', options: CITIES, label: 'Ciudad' },
-        { key: 'type', options: TYPES, label: 'Tipo' },
-        ...(showCategory ? [{ key: 'category', options: CATEGORIES, label: 'Categoría de propiedad' }] : []),
-      ].map(({ key, options, label }) => (
-        <div key={key}>
-          <label
-            htmlFor={`${prefix}-${key}`}
-            className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1"
-          >
-            {label}
-          </label>
-          <select
-            id={`${prefix}-${key}`}
-            value={filters[key] || ''}
-            onChange={(e) => onChange(key, e.target.value)}
-            className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] dark:text-white"
-          >
-            {options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </div>
-      ))}
+        { key: 'type', options: TYPES, label: 'Tipo de inmueble' },
+        ...(showCategory ? [{ key: 'category', options: CATEGORIES, label: 'Categoría propiedad' }] : []),
+      ].map(({ key, options, label }) => {
+        const isRequired = requiredFields.includes(key);
+        return (
+          <div key={key}>
+            <label
+              htmlFor={`${prefix}-${key}`}
+              className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1"
+            >
+              {label}
+              {isRequired && <span className="text-red-500"> *</span>}
+            </label>
+            <select
+              id={`${prefix}-${key}`}
+              value={filters[key] || ''}
+              onChange={(e) => onChange(key, e.target.value)}
+              required={isRequired}
+              aria-required={isRequired}
+              className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] dark:text-white"
+            >
+              {options.map((o) =>
+                isRequired && o.value === '' ? (
+                  <option key={o.value} value={o.value} disabled>
+                    {REQUIRED_PLACEHOLDER[key] || o.label}
+                  </option>
+                ) : (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                )
+              )}
+            </select>
+          </div>
+        );
+      })}
       <div className="col-span-2 md:col-span-1">
         <span className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
           Precio

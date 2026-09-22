@@ -294,7 +294,11 @@ const COL_IDX = Object.fromEntries(PDF_COLS.map((c, i) => [c.key, i]));
 // cada fila ANTES de dibujarla (con `doc.heightOfString`) para que la fila completa —
 // título largo incluido — quepa siempre dentro del margen inferior sin disparar ese salto
 // de página automático ni cortar texto (pedido: "quiero que se vea todo el texto").
-const PDF_CELL_TEXT_HEIGHT = 10;
+// Subido de 10 a 12 junto con el tamaño de fuente de las celdas (7.5→9pt) — auditoría de
+// accesibilidad 2026-09-22, mismo criterio que el resto del sitio (público mayor de 40 años).
+// 12 sigue dejando margen sobrado dentro de las filas fijas de 20pt (header/footer/filas de
+// catálogo y lista de espera) sin recortar el texto.
+const PDF_CELL_TEXT_HEIGHT = 12;
 
 const drawPDFHeader = async (doc, properties, generatedAt, logoPath) => {
   doc.rect(0, 0, doc.page.width, 72).fill(PRIMARY);
@@ -313,16 +317,16 @@ const drawPDFHeader = async (doc, properties, generatedAt, logoPath) => {
 
   doc
     .fillColor('white')
-    .fontSize(15)
+    .fontSize(17)
     .font('Helvetica-Bold')
     .text('TRIOMPHE BIENES RAÍCES', 168, 16);
-  doc.fontSize(9.5).font('Helvetica').text('Inventario de Remates Bancarios', 168, 35);
-  doc.fontSize(8).text(`Generado: ${generatedAt}`, 168, 51);
+  doc.fontSize(11).font('Helvetica').text('Inventario de Remates Bancarios', 168, 35);
+  doc.fontSize(9.5).text(`Generado: ${generatedAt}`, 168, 51);
 
   doc.roundedRect(doc.page.width - 152, 20, 112, 32, 5).fill(ACCENT);
   doc
     .fillColor(PRIMARY)
-    .fontSize(9.5)
+    .fontSize(11)
     .font('Helvetica-Bold')
     .text(`${properties.length} propiedades`, doc.page.width - 148, 30, {
       width: 104,
@@ -337,7 +341,7 @@ const drawPDFTableHeader = (doc, y) => {
   PDF_COLS.forEach((col) => {
     doc
       .fillColor('white')
-      .fontSize(7.5)
+      .fontSize(9)
       .font('Helvetica-Bold')
       .text(col.label, x + 3, y + 6, {
         width: col.width - 6,
@@ -354,7 +358,7 @@ const drawPDFFooter = (doc) => {
   doc.rect(0, doc.page.height - 32, doc.page.width, 32).fill(PRIMARY);
   doc
     .fillColor(ACCENT)
-    .fontSize(7.5)
+    .fontSize(9)
     .font('Helvetica')
     .text(
       '© Triomphe Bienes Raíces — Documento generado automáticamente. Información sujeta a cambios sin previo aviso.',
@@ -365,7 +369,7 @@ const drawPDFFooter = (doc) => {
       // pdfkit interpreta que ya no hay espacio y agrega una página nueva casi en blanco
       // solo para este texto (mismo mecanismo que partía las filas, ver PDF_CELL_TEXT_HEIGHT
       // arriba). `height` evita ese salto de página fantasma.
-      { width: doc.page.width - 80, height: 14, align: 'center' }
+      { width: doc.page.width - 80, height: 16, align: 'center' }
     );
 };
 
@@ -450,7 +454,7 @@ const exportPDF = async (req, res) => {
       let maxTextHeight = 0;
       rowData.forEach(({ val, col, bold }) => {
         const colDef = PDF_COLS.at(col);
-        doc.fontSize(7.5).font(bold ? 'Helvetica-Bold' : 'Helvetica');
+        doc.fontSize(9).font(bold ? 'Helvetica-Bold' : 'Helvetica');
         const h = doc.heightOfString(val, { width: colDef.width - 6 });
         if (h > maxTextHeight) maxTextHeight = h;
       });
@@ -499,7 +503,7 @@ const exportPDF = async (req, res) => {
         if (color) fillColor = color;
         doc
           .fillColor(fillColor)
-          .fontSize(7.5)
+          .fontSize(9)
           .font(bold ? 'Helvetica-Bold' : 'Helvetica')
           .text(val, xPos, y + 7, { width: wid });
       });
@@ -926,14 +930,14 @@ const drawWaitingListPDFHeader = async (doc, entries, generatedAt, logoPath) => 
       /* ignorado */
     }
   }
-  doc.fillColor('white').fontSize(15).font('Helvetica-Bold').text('TRIOMPHE BIENES RAÍCES', 168, 16);
-  doc.fontSize(9.5).font('Helvetica').text('Lista de espera de clientes', 168, 35);
-  doc.fontSize(8).text(`Generado: ${generatedAt}`, 168, 51);
+  doc.fillColor('white').fontSize(17).font('Helvetica-Bold').text('TRIOMPHE BIENES RAÍCES', 168, 16);
+  doc.fontSize(11).font('Helvetica').text('Lista de espera de clientes', 168, 35);
+  doc.fontSize(9.5).text(`Generado: ${generatedAt}`, 168, 51);
 
   doc.roundedRect(doc.page.width - 152, 20, 112, 32, 5).fill(ACCENT);
   doc
     .fillColor(PRIMARY)
-    .fontSize(9.5)
+    .fontSize(11)
     .font('Helvetica-Bold')
     .text(`${entries.length} clientes`, doc.page.width - 148, 30, { width: 104, align: 'center' });
 };
@@ -945,7 +949,7 @@ const drawWaitingListPDFTableHeader = (doc, y) => {
   WAITING_LIST_PDF_COLS.forEach((col) => {
     doc
       .fillColor('white')
-      .fontSize(7.5)
+      .fontSize(9)
       .font('Helvetica-Bold')
       .text(col.label, x + 3, y + 6, {
         width: col.width - 6,
@@ -1015,7 +1019,7 @@ const exportWaitingListPDF = async (req, res) => {
         const colDef = WAITING_LIST_PDF_COLS[i];
         doc
           .fillColor(TEXT)
-          .fontSize(7.5)
+          .fontSize(9)
           .font('Helvetica')
           .text(stripUnsupported(String(val)), xPositions[i] + 3, y + 6, {
             width: colDef.width - 6,
@@ -1112,7 +1116,13 @@ const getPublicCatalogProperties = async (query) => {
   });
 };
 
-const categoryLabelPublic = { remate: 'Remates', renta: 'Renta', compra_venta: 'Compra-Venta' };
+const categoryLabelPublic = {
+  remate: 'Remates',
+  renta: 'Renta',
+  compra_venta: 'Compra-Venta',
+  contado: 'Contado',
+  credito: 'Crédito',
+};
 
 // Mismo set que VALID_LEAD_TYPE en leadController.js (sin 'informacion'/'propiedades_similares'
 // — valores históricos, ya no seleccionables en formularios nuevos).
@@ -1237,14 +1247,14 @@ const drawCatalogPDFHeader = async (doc, properties, generatedAt, logoPath) => {
       /* ignorado */
     }
   }
-  doc.fillColor('white').fontSize(15).font('Helvetica-Bold').text('TRIOMPHE BIENES RAÍCES', 168, 16);
-  doc.fontSize(9.5).font('Helvetica').text('Catálogo de Propiedades', 168, 35);
-  doc.fontSize(8).text(`Generado: ${generatedAt}`, 168, 51);
+  doc.fillColor('white').fontSize(17).font('Helvetica-Bold').text('TRIOMPHE BIENES RAÍCES', 168, 16);
+  doc.fontSize(11).font('Helvetica').text('Catálogo de Propiedades', 168, 35);
+  doc.fontSize(9.5).text(`Generado: ${generatedAt}`, 168, 51);
 
   doc.roundedRect(doc.page.width - 152, 20, 112, 32, 5).fill(ACCENT);
   doc
     .fillColor(PRIMARY)
-    .fontSize(9.5)
+    .fontSize(11)
     .font('Helvetica-Bold')
     .text(`${properties.length} propiedades`, doc.page.width - 148, 30, {
       width: 104,
@@ -1259,7 +1269,7 @@ const drawCatalogPDFTableHeader = (doc, y, cols) => {
   cols.forEach((col) => {
     doc
       .fillColor('white')
-      .fontSize(7.5)
+      .fontSize(9)
       .font('Helvetica-Bold')
       .text(col.label, x + 3, y + 6, {
         width: col.width - 6,
@@ -1347,7 +1357,7 @@ const exportCatalogPDF = async (req, res) => {
         const colDef = cols[colIdx];
         doc
           .fillColor(TEXT)
-          .fontSize(7.5)
+          .fontSize(9)
           .font('Helvetica')
           .text(stripUnsupported(String(val)), xPositions[colIdx] + 3, y + 6, {
             width: colDef.width - 6,

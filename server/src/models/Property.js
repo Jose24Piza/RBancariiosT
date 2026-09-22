@@ -35,7 +35,7 @@ const Property = sequelize.define(
       allowNull: false,
     },
     category: {
-      type: DataTypes.ENUM('remate', 'renta', 'compra_venta'),
+      type: DataTypes.ENUM('remate', 'renta', 'compra_venta', 'contado', 'credito'),
       allowNull: false,
       defaultValue: 'remate',
       comment: 'Categoría comercial de la propiedad',

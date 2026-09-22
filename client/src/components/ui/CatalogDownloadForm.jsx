@@ -71,6 +71,12 @@ export default function CatalogDownloadForm({ filters }) {
 
   const handleFilterChange = (key, value) => setDownloadFilters((f) => ({ ...f, [key]: value }));
 
+  // Ciudad siempre obligatoria; categoría solo cuando el campo está visible (businessLine
+  // 'remate' — ver `showCategory` más abajo, mismo criterio que ya usaba PropertyFilterFields
+  // para decidir si mostrarlo).
+  const showCategoryField = filters?.businessLine === 'remate';
+  const requiredFilterFields = showCategoryField ? ['city', 'category'] : ['city'];
+
   // Solo para el texto del botón (ver JSDoc arriba del componente) — el envío real sigue
   // siendo autoritativo del lado del backend vía Content-Type de la respuesta, así que un
   // valor stale/no cargado todavía acá no puede exponer un PDF que el backend no vaya a
@@ -86,6 +92,14 @@ export default function CatalogDownloadForm({ filters }) {
   const handleChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
   const handleDownload = async () => {
+    if (!downloadFilters.city) {
+      toast.error('Selecciona una ciudad');
+      return;
+    }
+    if (showCategoryField && !downloadFilters.category) {
+      toast.error('Selecciona una categoría de propiedad');
+      return;
+    }
     if (!form.name.trim() || !form.phone.trim()) {
       toast.error('Nombre y teléfono son requeridos');
       return;
@@ -185,9 +199,10 @@ export default function CatalogDownloadForm({ filters }) {
         <PropertyFilterFields
           filters={downloadFilters}
           onChange={handleFilterChange}
-          showCategory={filters?.businessLine === 'remate'}
+          showCategory={showCategoryField}
           showSearch
           idPrefix={`${formId}-filters`}
+          requiredFields={requiredFilterFields}
         />
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -196,7 +211,7 @@ export default function CatalogDownloadForm({ filters }) {
             htmlFor={`${formId}-name`}
             className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1"
           >
-            Nombre *
+            Nombre<span className="text-red-500"> *</span>
           </label>
           <input
             id={`${formId}-name`}
@@ -213,7 +228,7 @@ export default function CatalogDownloadForm({ filters }) {
             htmlFor={`${formId}-phone`}
             className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1"
           >
-            Teléfono *
+            Teléfono<span className="text-red-500"> *</span>
           </label>
           <input
             id={`${formId}-phone`}
@@ -252,7 +267,7 @@ export default function CatalogDownloadForm({ filters }) {
           htmlFor={`${formId}-interest`}
           className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1"
         >
-          Interés *
+          Interés<span className="text-red-500"> *</span>
         </label>
         <select
           id={`${formId}-interest`}

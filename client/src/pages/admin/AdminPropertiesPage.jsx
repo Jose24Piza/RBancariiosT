@@ -50,13 +50,13 @@ function AdminPropertyCardRow({
   onDelete,
 }) {
   return (
-    <motion.div variants={fadeInUp} className="p-4">
+    <motion.div variants={fadeInUp} className="p-5">
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="min-w-0">
           <p className="font-medium text-gray-800 dark:text-gray-100 truncate">
             {property.title}
           </p>
-          <p className="text-xs text-gray-400 dark:text-gray-500 capitalize">
+          <p className="text-sm text-gray-400 dark:text-gray-500 capitalize">
             {property.type}
             {property.code ? ` · ${property.code}` : ''}
           </p>
@@ -72,7 +72,7 @@ function AdminPropertyCardRow({
             className="flex-shrink-0 p-1.5 -m-1.5 rounded-lg transition-colors hover:bg-accent-50 dark:hover:bg-accent-900/20"
           >
             <Star
-              size={18}
+              size={20}
               className={
                 property.isPromoted ? 'text-accent-400 fill-accent-400' : 'text-gray-300 dark:text-gray-600'
               }
@@ -81,7 +81,7 @@ function AdminPropertyCardRow({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3 text-xs text-gray-500 dark:text-gray-400">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3 text-sm text-gray-500 dark:text-gray-400">
         <Badge variant={BUSINESS_LINE_VARIANTS[property.businessLine]}>
           {BUSINESS_LINE_LABELS[property.businessLine] || property.businessLine}
         </Badge>
@@ -94,7 +94,7 @@ function AdminPropertyCardRow({
         <select
           value={property.status}
           onChange={(e) => onStatusChange(e.target.value)}
-          className={`text-xs border-0 rounded-lg px-2 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-accent-400 ${STATUS_SELECT_COLORS[property.status]}`}
+          className={`text-sm border-0 rounded-lg px-2 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-accent-400 ${STATUS_SELECT_COLORS[property.status]}`}
         >
           {labelsToOptions(STATUS_LABELS).map((o) => (
             <option key={o.value} value={o.value}>
@@ -104,7 +104,7 @@ function AdminPropertyCardRow({
         </select>
       ) : (
         <span
-          className={`inline-block text-xs rounded-lg px-2 py-1.5 font-medium ${STATUS_SELECT_COLORS[property.status]}`}
+          className={`inline-block text-sm rounded-lg px-2 py-1.5 font-medium ${STATUS_SELECT_COLORS[property.status]}`}
         >
           {STATUS_LABELS[property.status]}
         </span>
@@ -418,7 +418,7 @@ export default function AdminPropertiesPage() {
               se usa la lista de tarjetas de abajo con la misma información reorganizada
               verticalmente en vez de recortada en columnas. */}
           <div className="hidden lg:block overflow-x-auto">
-            <table className="w-full text-sm min-w-[900px]">
+            <table className="w-full text-base min-w-[900px]">
               <thead className="bg-gray-50 dark:bg-[#1a1f2e] border-b border-gray-100 dark:border-[#2e3650]">
                 <tr>
                   {[
@@ -434,7 +434,7 @@ export default function AdminPropertiesPage() {
                   ].map((h) => (
                     <th
                       key={h}
-                      className="text-left px-4 py-3 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide whitespace-nowrap"
+                      className="text-left px-4 py-4 text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide whitespace-nowrap"
                     >
                       {h}
                     </th>
@@ -454,25 +454,25 @@ export default function AdminPropertiesPage() {
                       variants={fadeInUp}
                       className="hover:bg-gray-50 dark:hover:bg-[#2e3650]/40 transition-colors"
                     >
-                      <td className="px-4 py-3 max-w-xs">
+                      <td className="px-4 py-5 max-w-xs">
                         <p className="font-medium text-gray-800 dark:text-gray-100 truncate">
                           {property.title}
                         </p>
-                        <p className="text-xs text-gray-400 dark:text-gray-500 capitalize">
+                        <p className="text-sm text-gray-400 dark:text-gray-500 capitalize">
                           {property.type}
                           {property.code ? ` · ${property.code}` : ''}
                         </p>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-5">
                         <Badge variant={BUSINESS_LINE_VARIANTS[property.businessLine]}>
                           {BUSINESS_LINE_LABELS[property.businessLine] || property.businessLine}
                         </Badge>
                       </td>
-                      <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
+                      <td className="px-4 py-5 text-gray-600 dark:text-gray-300 whitespace-nowrap">
                         {CITY_LABELS[property.city]}
                       </td>
                       <td
-                        className={`px-4 py-3 font-semibold whitespace-nowrap ${
+                        className={`px-4 py-5 font-semibold whitespace-nowrap ${
                           property.price
                             ? 'text-primary-900 dark:text-accent-400'
                             : 'text-yellow-500 dark:text-yellow-400'
@@ -480,12 +480,12 @@ export default function AdminPropertiesPage() {
                       >
                         {formatPrice(property.price)}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-5">
                         {canManage ? (
                           <select
                             value={property.status}
                             onChange={(e) => handleStatusChange(property, e.target.value)}
-                            className={`text-xs border-0 rounded-lg px-2 py-1 font-medium focus:outline-none focus:ring-2 focus:ring-accent-400 ${STATUS_SELECT_COLORS[property.status]}`}
+                            className={`text-sm border-0 rounded-lg px-2 py-1.5 font-medium focus:outline-none focus:ring-2 focus:ring-accent-400 ${STATUS_SELECT_COLORS[property.status]}`}
                           >
                             {labelsToOptions(STATUS_LABELS).map((o) => (
                               <option key={o.value} value={o.value}>
@@ -495,20 +495,20 @@ export default function AdminPropertiesPage() {
                           </select>
                         ) : (
                           <span
-                            className={`text-xs rounded-lg px-2 py-1 font-medium ${STATUS_SELECT_COLORS[property.status]}`}
+                            className={`text-sm rounded-lg px-2 py-1.5 font-medium ${STATUS_SELECT_COLORS[property.status]}`}
                           >
                             {STATUS_LABELS[property.status]}
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-gray-500 dark:text-gray-400 whitespace-nowrap text-xs">
+                      <td className="px-4 py-5 text-gray-500 dark:text-gray-400 whitespace-nowrap text-sm">
                         {formatDate(property.createdAt)}
                       </td>
-                      <td className="px-4 py-3 text-gray-500 dark:text-gray-400 whitespace-nowrap text-xs">
+                      <td className="px-4 py-5 text-gray-500 dark:text-gray-400 whitespace-nowrap text-sm">
                         {formatDate(property.updatedAt)}
                       </td>
                       {canManage && (
-                        <td className="px-4 py-3 text-center">
+                        <td className="px-4 py-5 text-center">
                           <motion.button
                             onClick={() => promoteMutation.mutate(property.id)}
                             disabled={promoteMutation.isPending}
@@ -520,7 +520,7 @@ export default function AdminPropertiesPage() {
                             className="p-1.5 rounded-lg transition-colors hover:bg-accent-50 dark:hover:bg-accent-900/20 disabled:opacity-50"
                           >
                             <Star
-                              size={18}
+                              size={20}
                               className={
                                 property.isPromoted
                                   ? 'text-accent-400 fill-accent-400'
@@ -530,7 +530,7 @@ export default function AdminPropertiesPage() {
                           </motion.button>
                         </td>
                       )}
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-5">
                         <div className="flex items-center gap-1">
                           {[
                             {

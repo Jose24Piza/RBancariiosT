@@ -27,7 +27,7 @@ const nullIfEmpty = (val) => (val === '' || val === undefined ? null : val);
 // genérico de la red de seguridad.
 const VALID_CITIES = ['juarez', 'chihuahua', 'queretaro'];
 const VALID_TYPES = ['casa', 'departamento', 'terreno', 'local', 'bodega'];
-const VALID_CATEGORIES = ['remate', 'renta', 'compra_venta'];
+const VALID_CATEGORIES = ['remate', 'renta', 'compra_venta', 'contado', 'credito'];
 const VALID_BUSINESS_LINES = ['remate', 'credito', 'renta', 'contado', 'inversion'];
 const VALID_STATUSES = ['disponible', 'en_revision', 'apartado', 'vendido', 'de_vuelta'];
 const VALID_ACQUISITION_STAGES = [

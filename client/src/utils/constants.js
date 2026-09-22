@@ -90,12 +90,17 @@ export const STATUS_VARIANTS = {
 
 // Categoría comercial de la propiedad — distinta del `status` (disponible/apartado/vendido) y
 // de `businessLine` (ver más abajo). `compra_venta_credito`/`compra_venta_contado` (distinción
-// de forma de pago) se fusionaron en un solo valor `compra_venta` — ver migración
-// 20260813000006-consolidate-property-category.
+// de forma de pago) se habían fusionado en un solo valor `compra_venta` en agosto (ver
+// migración 20260813000006-consolidate-property-category) porque en ese momento no hacía
+// falta la distinción; 'contado'/'credito' se reincorporaron a pedido explícito del dueño del
+// negocio (ver migración 20260922000000-add-contado-credito-to-property-category) como
+// valores propios (no los viejos `compra_venta_*`, que ya no existen).
 export const CATEGORY_LABELS = {
   remate: 'Remates',
   renta: 'Renta',
   compra_venta: 'Compra-Venta',
+  contado: 'Contado',
+  credito: 'Crédito',
 };
 
 // Tipo de proceso legal de adquisición (Property.legalProcessType) — campo de seguimiento de
@@ -113,6 +118,8 @@ export const CATEGORY_VARIANTS = {
   remate: 'primary',
   renta: 'warning',
   compra_venta: 'success',
+  contado: 'default',
+  credito: 'danger',
 };
 
 // Línea de negocio — para Property es el eje que separa por completo las secciones públicas
