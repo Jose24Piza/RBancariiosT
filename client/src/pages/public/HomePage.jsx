@@ -12,11 +12,30 @@ import { getPublicTestimonials } from '../../services/testimonialService';
 import PropertyCard from '../../components/ui/PropertyCard';
 import { PropertyCardSkeletonGrid } from '../../components/ui/PropertyCardSkeleton';
 import PromotedPropertyBanner from '../../components/ui/PromotedPropertyBanner';
+import PropertyFilterFields from '../../components/ui/PropertyFilterFields';
 import SEO from '../../components/ui/SEO';
 import AnimatedSection from '../../components/ui/AnimatedSection';
 import { fadeInUp, staggerContainer, buttonHover, buttonTap } from '../../utils/animations';
 import { buildImageUrl } from '../../utils/images';
 import { CITY_LABELS, BUSINESS_LINE_CONTENT } from '../../utils/constants';
+
+// Mismas 12 llaves que PropertiesPage (ver FILTER_KEYS ahí y en CatalogDownloadForm) — una
+// sola fuente de verdad de qué filtros existen, para que el buscador del home nunca se
+// desalinee de los que de verdad entiende /propiedades.
+const EMPTY_HERO_FILTERS = {
+  city: '',
+  type: '',
+  category: '',
+  minPrice: '',
+  maxPrice: '',
+  search: '',
+  minBedrooms: '',
+  minBathrooms: '',
+  minTerrainM2: '',
+  maxTerrainM2: '',
+  minConstructionM2: '',
+  maxConstructionM2: '',
+};
 
 // La página principal se mantiene enfocada en remates bancarios (la propuesta de valor
 // principal del negocio) — el resto de las líneas se navegan desde /propiedades, ver TabBar
@@ -27,8 +46,8 @@ const businessLine = 'remate';
 export default function HomePage() {
   const navigate = useNavigate();
   const content = BUSINESS_LINE_CONTENT[businessLine];
-  const [search, setSearch] = useState('');
-  const [city, setCity] = useState('');
+  const [heroFilters, setHeroFilters] = useState(EMPTY_HERO_FILTERS);
+  const setHeroFilter = (key, value) => setHeroFilters((f) => ({ ...f, [key]: value }));
 
   const { data, isLoading } = useQuery({
     queryKey: ['properties', 'featured', businessLine],
@@ -54,9 +73,11 @@ export default function HomePage() {
   const handleSearch = (e) => {
     e.preventDefault();
     const params = new URLSearchParams();
-    if (search) params.set('search', search);
-    if (city) params.set('city', city);
-    navigate(`${content.listingPath}?${params.toString()}`);
+    Object.entries(heroFilters).forEach(([key, value]) => {
+      if (value) params.set(key, value);
+    });
+    const query = params.toString();
+    navigate(query ? `${content.listingPath}?${query}` : content.listingPath);
   };
 
   return (
@@ -107,39 +128,28 @@ export default function HomePage() {
               Visita nuestras secciones de Chihuahua, Cd. Juárez y Querétaro, próximamente más.
             </motion.p>
 
+            {/* Mismo panel de filtros que /propiedades (PropertyFilterFields) — pedido:
+                buscar desde el home debe ofrecer exactamente las mismas opciones, y al
+                enviar te manda a /propiedades ya filtrado (ver handleSearch). max-w-4xl
+                (antes max-w-2xl) porque el grid de 4 columnas de PropertyFilterFields
+                necesita más ancho que el buscador simple de antes. */}
             <motion.form
               variants={fadeInUp}
               onSubmit={handleSearch}
-              // sm:flex-wrap + shrink-0/min-w-0 abajo: a ~640-750px con Grande/Muy
-              // grande, select+input+botón ya no cabían en una sola fila y el botón
-              // "Buscar" (sin protección de encogido) terminaba recortado por el
-              // overflow-hidden decorativo de la sección hero. Permitir que la fila
-              // baje el input a una 2ª línea es preferible a cortar el botón. Ver
-              // auditoría de responsive 2026-09-10.
-              className="bg-white dark:bg-[#242938] rounded-2xl p-3 max-w-2xl mx-auto flex flex-col sm:flex-row sm:flex-wrap gap-3 shadow-2xl border border-transparent dark:border-[#2e3650]"
+              className="bg-white dark:bg-[#242938] rounded-2xl p-4 sm:p-6 max-w-4xl mx-auto text-left shadow-2xl border border-transparent dark:border-[#2e3650]"
             >
-              <select
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="flex-shrink-0 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-[#2e3650] text-gray-700 dark:text-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e]"
-              >
-                <option value="">Todas las ciudades</option>
-                <option value="juarez">Cd. Juárez</option>
-                <option value="chihuahua">Chihuahua</option>
-                <option value="queretaro">Querétaro</option>
-              </select>
-              <input
-                type="text"
-                placeholder="Buscar por colonia, dirección..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="flex-1 min-w-[140px] px-4 py-2.5 text-gray-700 dark:text-gray-200 text-sm focus:outline-none bg-transparent dark:placeholder-gray-500"
+              <PropertyFilterFields
+                filters={heroFilters}
+                onChange={setHeroFilter}
+                showCategory
+                showSearch
+                idPrefix="home-hero-filters"
               />
               <motion.button
                 type="submit"
                 whileHover={buttonHover}
                 whileTap={buttonTap}
-                className="shrink-0 bg-accent-400 dark:bg-accent-500 text-primary-900 px-6 py-2.5 rounded-xl font-medium flex items-center justify-center gap-2 hover:bg-accent-300 dark:hover:bg-accent-400 transition-colors"
+                className="w-full sm:w-auto mt-4 bg-accent-400 dark:bg-accent-500 text-primary-900 px-6 py-2.5 rounded-xl font-medium flex items-center justify-center gap-2 hover:bg-accent-300 dark:hover:bg-accent-400 transition-colors"
               >
                 <Search size={18} /> Buscar
               </motion.button>

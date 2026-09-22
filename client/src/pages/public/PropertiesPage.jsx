@@ -59,20 +59,14 @@ export default function PropertiesPage() {
     minConstructionM2: '',
     maxConstructionM2: '',
   });
-  const filters = {
-    city: searchParams.get('city') || localFilters.city,
-    type: searchParams.get('type') || localFilters.type,
-    category: searchParams.get('category') || localFilters.category,
-    minPrice: localFilters.minPrice,
-    maxPrice: localFilters.maxPrice,
-    search: searchParams.get('search') || localFilters.search,
-    minBedrooms: localFilters.minBedrooms,
-    minBathrooms: localFilters.minBathrooms,
-    minTerrainM2: localFilters.minTerrainM2,
-    maxTerrainM2: localFilters.maxTerrainM2,
-    minConstructionM2: localFilters.minConstructionM2,
-    maxConstructionM2: localFilters.maxConstructionM2,
-  };
+  // Antes solo city/type/category/search leían de la URL — el resto (precio/recámaras/
+  // baños/terreno/construcción) quedaba mudo si llegabas con esos params en el link (ej.
+  // desde el buscador del home, que ahora ofrece los mismos filtros que esta página, ver
+  // HomePage.jsx). Genérico sobre TODAS las llaves de localFilters en vez de listarlas a
+  // mano, para que un filtro nuevo no se le vuelva a olvidar a esta sincronización.
+  const filters = Object.fromEntries(
+    Object.keys(localFilters).map((key) => [key, searchParams.get(key) || localFilters[key]])
+  );
 
   // Una petición independiente por ciudad (en vez de un único listado global paginado)
   // para poder ofrecer un botón "Cargar más de [Ciudad]" que solo trae más propiedades

@@ -71,7 +71,7 @@ export default function PropertyFilterFields({
             placeholder="Buscar por título, dirección..."
             value={filters.search || ''}
             onChange={(e) => onChange('search', e.target.value)}
-            className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] dark:text-white dark:placeholder-gray-500"
+            className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] text-gray-900 dark:text-white dark:placeholder-gray-500"
           />
         </div>
       )}
@@ -96,15 +96,15 @@ export default function PropertyFilterFields({
               onChange={(e) => onChange(key, e.target.value)}
               required={isRequired}
               aria-required={isRequired}
-              className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] dark:text-white"
+              className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] text-gray-900 dark:text-white"
             >
               {options.map((o) =>
                 isRequired && o.value === '' ? (
-                  <option key={o.value} value={o.value} disabled>
+                  <option key={o.value} value={o.value} disabled className="text-black">
                     {REQUIRED_PLACEHOLDER[key] || o.label}
                   </option>
                 ) : (
-                  <option key={o.value} value={o.value}>
+                  <option key={o.value} value={o.value} className="text-black">
                     {o.label}
                   </option>
                 )
@@ -131,7 +131,7 @@ export default function PropertyFilterFields({
                 const raw = e.target.value.replace(/[^0-9]/g, '');
                 onChange('minPrice', raw);
               }}
-              className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] dark:text-white dark:placeholder-gray-500"
+              className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] text-gray-900 dark:text-white dark:placeholder-gray-500"
             />
           </div>
           <div className="w-1/2">
@@ -147,7 +147,7 @@ export default function PropertyFilterFields({
                 const raw = e.target.value.replace(/[^0-9]/g, '');
                 onChange('maxPrice', raw);
               }}
-              className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] dark:text-white dark:placeholder-gray-500"
+              className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] text-gray-900 dark:text-white dark:placeholder-gray-500"
             />
           </div>
         </div>
@@ -174,10 +174,10 @@ export default function PropertyFilterFields({
             id={`${prefix}-${key}`}
             value={filters[key] || ''}
             onChange={(e) => onChange(key, e.target.value)}
-            className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] dark:text-white"
+            className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] text-gray-900 dark:text-white"
           >
             {options.map((o) => (
-              <option key={o.value} value={o.value}>
+              <option key={o.value} value={o.value} className="text-black">
                 {o.label}
               </option>
             ))}
@@ -204,7 +204,7 @@ export default function PropertyFilterFields({
                 min="0"
                 value={filters[minKey] || ''}
                 onChange={(e) => onChange(minKey, e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] dark:text-white dark:placeholder-gray-500"
+                className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] text-gray-900 dark:text-white dark:placeholder-gray-500"
               />
             </div>
             <div className="w-1/2">
@@ -218,7 +218,7 @@ export default function PropertyFilterFields({
                 min="0"
                 value={filters[maxKey] || ''}
                 onChange={(e) => onChange(maxKey, e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] dark:text-white dark:placeholder-gray-500"
+                className="w-full px-3 py-2 border border-gray-200 dark:border-[#2e3650] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 bg-white dark:bg-[#1a1f2e] text-gray-900 dark:text-white dark:placeholder-gray-500"
               />
             </div>
           </div>
